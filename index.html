@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mr.Plankton | World 2050</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: Arial, sans-serif;
+    }
+    #ui {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: #ffffff;
+      z-index: 10;
+      pointer-events: none;
+    }
+    #ui h1 {
+      font-size: 3rem;
+      margin-bottom: 10px;
+      text-shadow: 0 0 20px rgba(0,255,255,0.8);
+    }
+    #ui h2 {
+      font-size: 1.3rem;
+      font-weight: normal;
+      opacity: 0.85;
+    }
+    #role {
+      margin-top: 20px;
+      font-size: 1.6rem;
+      color: #00ffff;
+      text-shadow: 0 0 15px rgba(0,255,255,0.9);
+    }
+  </style>
+</head>
+<body><div id="ui">
+  <h1>Hello User 👋</h1>
+  <h2>Welcome to portfolio Mr.Plankton</h2>
+  <div id="role"></div>
+</div><script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+// ===== SCENE =====
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x000000, 30, 120);
+
+// ===== CAMERA =====
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
+camera.position.set(0, 6, 18);
+
+// ===== RENDERER =====
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setClearColor(0x000000);
+document.body.appendChild(renderer.domElement);
+
+// ===== LIGHTS =====
+scene.add(new THREE.AmbientLight(0x404040, 2));
+
+const neonLight = new THREE.PointLight(0x00ffff, 3, 100);
+neonLight.position.set(0, 20, 10);
+scene.add(neonLight);
+
+// ===== GROUND (FUTURE CITY BASE) =====
+const groundGeo = new THREE.PlaneGeometry(200, 200, 50, 50);
+const groundMat = new THREE.MeshStandardMaterial({
+  color: 0x02060f,
+  metalness: 0.9,
+  roughness: 0.2,
+  wireframe: true
+});
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+// ===== CITY BLOCKS (REALISTIC SCALE) =====
+const buildings = [];
+for (let i = 0; i < 160; i++) {
+  const w = Math.random() * 3 + 2;
+  const h = Math.random() * 25 + 8;
+  const d = Math.random() * 3 + 2;
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x0b1f3a,
+    metalness: 0.85,
+    roughness: 0.25,
+    emissive: 0x001122
+  });
+  const b = new THREE.Mesh(geo, mat);
+  b.position.set(
+    (Math.random() - 0.5) * 120,
+    h / 2,
+    (Math.random() - 0.5) * 120
+  );
+  buildings.push(b);
+  scene.add(b);
+}
+}
+
+// ===== FLYING VEHICLES =====
+
+// ===== HUMAN (REAL MODEL READY) =====
+let human;
+gltfLoader.load(
+  'assets/human_walking.glb',
+  (gltf) => {
+    human = gltf.scene;
+    human.scale.set(1.2, 1.2, 1.2);
+    human.position.set(0, 0, 5);
+    scene.add(human);
+  }
+);
+
+
+const vehicles = [];
+for (let i = 0; i < 8; i++) {
+  const geo = new THREE.BoxGeometry(2, 0.5, 1);
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x00ffff,
+    emissive: 0x00ffff,
+    emissiveIntensity: 0.6
+  });
+  const v = new THREE.Mesh(geo, mat);
+  v.position.set(-60 + i * 15, 10 + Math.random() * 6, -20);
+  vehicles.push(v);
+  scene.add(v);
+}
+
+// ===== CAMERA CINEMATIC MOVE =====
+let camZ = 18;
+
+// ===== TRAIN (REAL MODEL READY) =====
+// NOTE: replace URL with real GLTF futuristic train model
+const gltfLoader = new GLTFLoader();
+let realTrain;
+gltfLoader.load(
+  'assets/futuristic_train.glb',
+  (gltf) => {
+    realTrain = gltf.scene;
+    realTrain.scale.set(2, 2, 2);
+    realTrain.position.set(-60, 0, -10);
+    scene.add(realTrain);
+    scene.remove(train); // remove placeholder
+  }
+);
+
+
+// ===== ANIMATION LOOP =====
+function animate() {
+  requestAnimationFrame(animate);
+
+  // cinematic camera forward move
+  camZ -= 0.01;
+  if (camZ < 6) camZ = 18;
+  camera.position.z = camZ;
+
+  // flying vehicles
+  vehicles.forEach(v => {
+    v.position.x += 0.15;
+    if (v.position.x > 70) v.position.x = -70;
+  });
+
+  // train movement
+  if (realTrain) {
+    realTrain.position.x += 0.25;
+    if (realTrain.position.x > 70) realTrain.position.x = -70;
+  } else {
+    train.position.x += 0.25;
+    if (train.position.x > 70) train.position.x = -70;
+  }
+  if (train.position.x > 70) train.position.x = -70;
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+// ===== ROLES TEXT =====
+const roles = [
+  'Fullstack Developer',
+  'Software Engineer',
+  'Ethical Hacking',
+  'Security Operations Center',
+  'Network Engineer'
+];
+let r = 0;
+const roleEl = document.getElementById('role');
+setInterval(() => {
+  roleEl.textContent = roles[r];
+  r = (r + 1) % roles.length;
+}, 1500);
+
+// ===== RESIZE =====
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script></body>
+</html>// =============================== // STEP NEXT: CROWD + CITY + CONTROL + CINEMATIC // ===============================
+
+// ===== FOG (CINEMATIC ATMOSPHERE) ===== scene.fog = new THREE.Fog(0x020824, 20, 180);
+
+// ===== CROWD SYSTEM ===== const crowdMixers = []; for (let i = 0; i < 8; i++) { gltfLoader.load('assets/human_walking.glb', (gltf) => { const person = gltf.scene.clone(); person.position.set( (Math.random() - 0.5) * 40, 0, (Math.random() - 0.5) * 40 ); person.scale.set(1, 1, 1); scene.add(person);
+
+const mix = new THREE.AnimationMixer(person);
+gltf.animations.forEach(a => mix.clipAction(a).play());
+crowdMixers.push(mix);
+
+}); }
+
+// ===== CITY FLOOR ===== const groundGeo = new THREE.PlaneGeometry(200, 200); const groundMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a }); const ground = new THREE.Mesh(groundGeo, groundMat); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+// ===== BUILDINGS ===== for (let i = 0; i < 30; i++) { const h = Math.random() * 20 + 10; const building = new THREE.Mesh( new THREE.BoxGeometry(6, h, 6), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x00ffff, emissiveIntensity: 0.15 }) ); building.position.set( (Math.random() - 0.5) * 120, h / 2, (Math.random() - 0.5) * 120 ); scene.add(building); }
+
+// ===== CONTROLS (WASD + MOUSE) ===== import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockControls.js'; const controls = new PointerLockControls(camera, document.body); document.body.addEventListener('click', () => controls.lock()); scene.add(controls.getObject());
+
+const move = { f: false, b: false, l: false, r: false }; document.addEventListener('keydown', e => { if (e.code === 'KeyW') move.f = true; if (e.code === 'KeyS') move.b = true; if (e.code === 'KeyA') move.l = true; if (e.code === 'KeyD') move.r = true; }); document.addEventListener('keyup', e => { if (e.code === 'KeyW') move.f = false; if (e.code === 'KeyS') move.b = false; if (e.code === 'KeyA') move.l = false; if (e.code === 'KeyD') move.r = false; });
+
+// ===== FINAL ANIMATE UPGRADE ===== const velocity = new THREE.Vector3();
+
+const oldAnimate = animate; animate = function () { requestAnimationFrame(animate);
+
+const delta = clock.getDelta();
+
+crowdMixers.forEach(m => m.update(delta));
+
+const speed = 15 * delta; if (move.f) controls.moveForward(speed); if (move.b) controls.moveForward(-speed); if (move.l) controls.moveRight(-speed); if (move.r) controls.moveRight(speed);
+
+renderer.render(scene, camera); };
